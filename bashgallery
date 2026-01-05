@@ -1,0 +1,61 @@
+#!/bin/bash
+
+STARTDIR=`pwd`
+TEMPLATEDIR=~/.gallerytemplates
+IMAGESIZE="640x480"
+INDEXHTML="<ul>"
+
+# Cleaning up
+echo Cleaning up previous version
+find . -iname 'index.html' -exec rm {} \;
+
+cp $TEMPLATEDIR/mainindex.html $STARTDIR/index.html
+sed -i "s|USERNAME|$LOGNAME|g" index.html
+cp $TEMPLATEDIR/styles.css $STARTDIR/styles.css
+
+for dir in `find . -type d | grep -v thumbs`; do
+	if [ $dir != "." ]; then
+		cd $dir
+		echo Generating album $dir
+		if [ ! -e .captions ]; then
+			for file in `find . -type f | grep -v thumbs`; do
+				echo `basename $file`: >> .captions
+			done
+		fi
+		if [ ! -e thumbs ]; then
+			mkdir thumbs
+		fi
+
+		cp $TEMPLATEDIR/albumindex.html $STARTDIR/$dir/index.html
+		ALBUMHTML="<table class=\"albumtable\">"
+		i=0
+		for file in `find . -maxdepth 1 -type f | grep -v .captions | grep -v index.html`; do
+			if [ ! -e thumbs/$file ]; then
+				convert -resize 100x80 $file thumbs/$file
+			fi
+			if [ $i == 0 ]; then
+				ALBUMHTML+="<tr><td class=\"image\"><a href=\"`basename $file`\" target=\"_blank\"><img src=\"thumbs/`basename $file`\" /></a></td>"
+				let 'i=i+1'
+			elif [ $i == 4 ]; then
+				ALBUMHTML+="<td class=\"image\"><a href=\"`basename $file`\" target=\"_blank\"><img src=\"thumbs/`basename $file`\" /></a></td></tr>"
+				let 'i=0'
+			else
+				ALBUMHTML+="<td class=\"image\"><a href=\"`basename $file`\" target=\"_blank\"><img src=\"thumbs/`basename $file`\" /></a></td>"
+				let 'i=i+1'
+			fi
+		done
+		ALBUMHTML+="</table>"
+		DIR=`basename $dir`
+		sed -i "s|BGAL_CONTENT|$ALBUMHTML|g" index.html
+		sed -i "s|USERNAME|$LOGNAME|g" index.html
+		sed -i "s|ALBUMNAME|$DIR|g" index.html
+		sed -i "s|BGAL_LASTMODI|`date`|g" index.html
+
+		cd $STARTDIR
+		INDEXHTML+="<li><a href=\"$DIR/index.html\">$DIR</a></li>"
+	fi
+done
+INDEXHTML+="</ul>"
+
+sed -i "s|BGAL_CONTENT|$INDEXHTML|g" $STARTDIR/index.html
+sed -i "s|BGAL_LASTMODI|`date`|g" $STARTDIR/index.html

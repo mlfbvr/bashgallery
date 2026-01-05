@@ -1,0 +1,48 @@
+bashgallery v0.1
+====================================================================
+bashgallery is a *really simple* bash script to generate some sort
+of image gallery in html. For bashgallery to work and give good
+results, you need:
+
+* The imagemagick suite (it needs convert)
+* To have your images all under the same directory (ie ~/images)
+* To have your images separated is sub directories (ie ~/images/Trip_2006)
+* To have your images already resized
+
+Under your main images directory, each subdirectory corresponds to an
+album. You cannot go further than one level of subdirectories (no albums
+within albums).
+
+
+1) Extract the gallerytemplates.tar.bz2 file (first time only) in your ~
+2) mkdir ~/Images
+3) cd ~/Images
+4) mkdir Album1 Album2
+5) Copy images in your albums
+6) Run bashgallery
+7) Copy the content of the images directory to your webhost.
+
+CUSTOMIZING:
+====================================================================
+bashgallery is not really designed to be customized at the moment. 
+You can modify the provided styles.css file, or the templates, under 
+~/.gallerytemplates. For more customization, you will have to edit
+the bashgallery script.
+
+
+INSTALL:
+====================================================================
+extract the provided gallerytemplates.tar.bz2 file to your ~ 
+directory, and copy the bashgallery script to a location within your
+path
+
+
+TODO:
+====================================================================
+Lots: support for .captions files, better display of images, sub-
+directories.
+
+
+
+
+
